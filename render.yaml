@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: gemini-chat
+    env: python
+    plan: free # Or your preferred plan
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn gemini_chat:app"
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false # This prevents the value from being stored in the yaml
+      - key: PYTHON_VERSION
+        value: 3.11 # Specify a Python version

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Chat</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="logo">WMW</div>
+    <div class="header">
+        <h1>Gemini Chat</h1>
+    </div>
+
+    <div id="chat-container">
+        <div class="message gemini-message">Hello! How can I help you today?</div>
+    </div>
+
+    <form id="chat-form">
+        <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off" required>
+        <button id="send-button" type="submit">Send</button>
+    </form>
+
+    <footer>
+        <p>&copy; <span id="year"></span> A Wal Mamoon Production</p>
+    </footer>
+
+    <script>
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const chatContainer = document.getElementById('chat-container');
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            appendMessage(text, "user-message");
+            messageInput.value = "";
+
+            // Create placeholder Gemini message
+            const geminiMsg = appendMessage("...", "gemini-message");
+            geminiMsg.classList.add("loading");
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                geminiMsg.textContent = "";
+                geminiMsg.classList.remove("loading");
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+
+                    let chunk = decoder.decode(value, { stream: true });
+
+                    // Prevent raw chunks from showing messy spacing
+                    chunk = chunk.replace(/\s+/g, " ");
+
+                    geminiMsg.textContent += chunk;
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+
+            } catch (err) {
+                geminiMsg.classList.remove("loading");
+                geminiMsg.textContent = "Oops! Something went wrong.";
+                console.error(err);
+            }
+        });
+
+        function appendMessage(text, className) {
+            const div = document.createElement("div");
+            div.className = `message ${className}`;
+            div.textContent = text;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return div;
+        }
+
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+
+</body>
+
+</html>
