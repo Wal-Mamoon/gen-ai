@@ -10,22 +10,24 @@
 
 <body>
     <div class="logo">WMW</div>
-    <div class="header">
-        <h1>Gemini Chat</h1>
+    <div class="page-container">
+        <div class="header">
+            <h1>Gemini Chat</h1>
+        </div>
+
+        <div id="chat-container">
+            <div class="message gemini-message">Hello! How can I help you today?</div>
+        </div>
+
+        <form id="chat-form">
+            <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off" required>
+            <button id="send-button" type="submit">Send</button>
+        </form>
+
+        <footer>
+            <p>&copy; <span id="year"></span> A Wal Mamoon Production</p>
+        </footer>
     </div>
-
-    <div id="chat-container">
-        <div class="message gemini-message">Hello! How can I help you today?</div>
-    </div>
-
-    <form id="chat-form">
-        <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off" required>
-        <button id="send-button" type="submit">Send</button>
-    </form>
-
-    <footer>
-        <p>&copy; <span id="year"></span> A Wal Mamoon Production</p>
-    </footer>
 
     <script>
         const chatForm = document.getElementById('chat-form');

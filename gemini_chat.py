@@ -13,67 +13,59 @@ genai.configure(api_key=api_key)
 
 app = Flask(__name__)
 
-model = None
-chat = None
 
-
-@app.before_request
 def initialize_gemini():
-    global model, chat
-    if model is None:
-        # Get supported models
-        available_models = [
-            m for m in genai.list_models()
-            if "generateContent" in m.supported_generation_methods
-        ]
+    """Initializes the Gemini model and chat session."""
+    # Get supported models
+    available_models = [
+        m for m in genai.list_models()
+        if "generateContent" in m.supported_generation_methods
+    ]
+    available_model_names = [m.name for m in available_models]
 
-        available_model_names = [m.name for m in available_models]
+    # Choose best available model
+    preferred_models = [
+        "gemini-2.5-pro", "gemini-2.5-flash", "gemini-1.5-pro",
+        "gemini-1.5-flash", "gemini-pro"
+    ]
+    model_name = None
+    for m in preferred_models:
+        full = f"models/{m}"
+        if full in available_model_names:
+            model_name = full
+            break
 
-        # Choose best available model
-        preferred_models = [
-            "gemini-2.5-pro",
-            "gemini-2.5-flash",
-            "gemini-1.5-pro",
-            "gemini-1.5-flash",
-            "gemini-pro"
-        ]
+    if not model_name:
+        raise ValueError("No compatible Gemini model available.")
 
-        model_name = None
-        for m in preferred_models:
-            full = f"models/{m}"
-            if full in available_model_names:
-                model_name = full
-                break
+    print(f"Using model: {model_name}")
 
-        if not model_name:
-            raise ValueError("No compatible Gemini model available.")
+    # Creativity settings
+    generation_config = {"temperature": 0.8}
 
-        print(f"Using model: {model_name}")
+    model = genai.GenerativeModel(
+        model_name=model_name,
+        generation_config=generation_config,
+    )
 
-        # Creativity settings
-        generation_config = {
-            "temperature": 0.8,
+    # Start the chat
+    chat = model.start_chat(history=[
+        {
+            "role": "user",
+            "parts":
+            ("You are a friendly and helpful assistant. "
+             "Use a conversational and natural tone.")
+        },
+        {
+            "role": "model",
+            "parts": "Sure! I'm here and ready to help. What's up?"
         }
+    ])
+    return chat
 
-        model = genai.GenerativeModel(
-            model_name=model_name,
-            generation_config=generation_config,
-        )
 
-        # Start the chat
-        chat = model.start_chat(history=[
-            {
-                "role": "user",
-                "parts": (
-                    "You are a friendly and helpful assistant. "
-                    "Use a conversational and natural tone."
-                )
-            },
-            {
-                "role": "model",
-                "parts": "Sure! I'm here and ready to help. What's up?"
-            }
-        ])
+# Initialize the chat model once when the application starts
+chat = initialize_gemini()
 
 
 @app.route("/")
